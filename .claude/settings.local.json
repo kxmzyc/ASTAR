@@ -4,7 +4,9 @@
       "Bash(pip show *)",
       "Bash(python main.py)",
       "Bash(pip install *)",
-      "Bash(python -c ' *)"
+      "Bash(python -c ' *)",
+      "Bash(python -c \"from ast_engine import parse_and_mask; print\\('ast_engine OK'\\)\")",
+      "Bash(python -c \"from server import app; print\\('server OK'\\)\")"
     ]
   }
 }

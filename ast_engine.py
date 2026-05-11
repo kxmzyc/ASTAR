@@ -28,20 +28,38 @@ def mask_source(source_bytes, positions):
     return masked.decode("utf-8")
 
 
-def main():
+def parse_and_mask(source_code: str) -> dict:
     java_lang = Language(tsjava.language())
     parser = Parser(java_lang)
 
-    with open(JAVA_FILE, "rb") as f:
-        source = f.read()
+    source_bytes = source_code.encode("utf-8")
+    tree = parser.parse(source_bytes)
 
-    tree = parser.parse(source)
     sensitive_positions = []
     find_sensitive_strings(tree.root_node, sensitive_positions)
 
-    print(f"Found {len(sensitive_positions)} sensitive string(s)\n")
-    result = mask_source(source, sensitive_positions)
-    print(result)
+    details = []
+    for start, end in sorted(sensitive_positions):
+        original = source_bytes[start:end].decode("utf-8")
+        line = source_bytes[:start].count(b"\n") + 1
+        details.append({"line": line, "original": original})
+
+    masked_code = mask_source(source_bytes, sensitive_positions)
+
+    return {
+        "sensitive_count": len(sensitive_positions),
+        "sensitive_details": details,
+        "masked_code": masked_code,
+    }
+
+
+def main():
+    with open(JAVA_FILE, "rb") as f:
+        source = f.read()
+
+    result = parse_and_mask(source.decode("utf-8"))
+    print(f"Found {result['sensitive_count']} sensitive string(s)\n")
+    print(result["masked_code"])
 
 
 if __name__ == "__main__":
